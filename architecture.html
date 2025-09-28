@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Chatbot Concept Map</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .concept-map {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 1400px;
+            margin: 0 auto;
+            overflow-x: auto;
+        }
+        
+        .title {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 40px;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        .map-container {
+            position: relative;
+            width: 100%;
+            min-height: 600px;
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 20px;
+        }
+        
+        .component {
+            position: absolute;
+            border-radius: 10px;
+            padding: 15px 20px;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            min-width: 120px;
+            transition: transform 0.3s ease;
+        }
+        
+        .component:hover {
+            transform: translateY(-3px);
+        }
+        
+        .user {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            color: white;
+            top: 50px;
+            left: 50px;
+        }
+        
+        .frontend {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            color: white;
+            top: 50px;
+            left: 250px;
+        }
+        
+        .api-gateway {
+            background: linear-gradient(135deg, #45b7d1, #96c93d);
+            color: white;
+            top: 50px;
+            left: 450px;
+        }
+        
+        .lambda {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            top: 50px;
+            left: 650px;
+        }
+        
+        .lex {
+            background: linear-gradient(135deg, #ffecd2, #fcb69f);
+            color: #2c3e50;
+            top: 50px;
+            left: 850px;
+        }
+        
+        .value-box {
+            background: linear-gradient(135deg, #a8edea, #fed6e3);
+            color: #2c3e50;
+            border: 2px solid #667eea;
+        }
+        
+        .value1 {
+            top: 200px;
+            left: 100px;
+            width: 180px;
+        }
+        
+        .value2 {
+            top: 200px;
+            left: 350px;
+            width: 180px;
+        }
+        
+        .value3 {
+            top: 200px;
+            left: 600px;
+            width: 180px;
+        }
+        
+        .value4 {
+            top: 350px;
+            left: 100px;
+            width: 200px;
+        }
+        
+        .value5 {
+            top: 350px;
+            left: 350px;
+            width: 200px;
+        }
+        
+        .value6 {
+            top: 350px;
+            left: 600px;
+            width: 200px;
+        }
+        
+        .problem-solution {
+            top: 500px;
+            left: 250px;
+            width: 400px;
+            background: linear-gradient(135deg, #ffd89b, #19547b);
+            color: white;
+        }
+        
+        .arrow {
+            position: absolute;
+            height: 3px;
+            background: #667eea;
+            transform-origin: left center;
+        }
+        
+        .arrow::after {
+            content: '';
+            position: absolute;
+            right: -10px;
+            top: -5px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid #667eea;
+            border-top: 6px solid transparent;
+            border-bottom: 6px solid transparent;
+        }
+        
+        .arrow1 {
+            top: 73px;
+            left: 190px;
+            width: 50px;
+        }
+        
+        .arrow2 {
+            top: 73px;
+            left: 390px;
+            width: 50px;
+        }
+        
+        .arrow3 {
+            top: 73px;
+            left: 590px;
+            width: 50px;
+        }
+        
+        .arrow4 {
+            top: 73px;
+            left: 790px;
+            width: 50px;
+        }
+        
+        .arrow-down {
+            width: 3px;
+            height: 50px;
+            background: #667eea;
+            position: absolute;
+        }
+        
+        .arrow-down::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: -5px;
+            width: 0;
+            height: 0;
+            border-top: 10px solid #667eea;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+        }
+        
+        .down1 {
+            top: 130px;
+            left: 185px;
+        }
+        
+        .down2 {
+            top: 130px;
+            left: 435px;
+        }
+        
+        .down3 {
+            top: 130px;
+            left: 685px;
+        }
+        
+        .label {
+            position: absolute;
+            font-size: 12px;
+            color: #667eea;
+            font-weight: bold;
+            background: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .label1 {
+            top: 55px;
+            left: 200px;
+        }
+        
+        .label2 {
+            top: 55px;
+            left: 400px;
+        }
+        
+        .label3 {
+            top: 55px;
+            left: 600px;
+        }
+        
+        .label4 {
+            top: 55px;
+            left: 800px;
+        }
+        
+        .business-hours {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #e74c3c;
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="concept-map">
+        <h1 class="title">European Travel Company Chatbot - System Architecture & User Value</h1>
+        
+        <div class="business-hours">
+            <strong>Problem Solved:</strong><br>
+            Office Hours: 8AM-8PM, Mon-Sat<br>
+            Chatbot: 24/7 Availability
+        </div>
+        
+        <div class="map-container">
+            <!-- Technical Components Flow -->
+            <div class="component user">
+                <strong>Traveler/Customer</strong><br>
+                <small>Needs tour info anytime</small>
+            </div>
+            
+            <div class="component frontend">
+                <strong>Frontend</strong><br>
+                <small>S3 Static Website</small>
+            </div>
+            
+            <div class="component api-gateway">
+                <strong>API Gateway</strong><br>
+                <small>Request Router</small>
+            </div>
+            
+            <div class="component lambda">
+                <strong>LF0 Lambda</strong><br>
+                <small>Message Processor</small>
+            </div>
+            
+            <div class="component lex">
+                <strong>Amazon Lex</strong><br>
+                <small>NLP & Intent Recognition</small>
+            </div>
+            
+            <!-- Arrows showing flow -->
+            <div class="arrow arrow1"></div>
+            <div class="arrow arrow2"></div>
+            <div class="arrow arrow3"></div>
+            <div class="arrow arrow4"></div>
+            
+            <!-- Labels for arrows -->
+            <div class="label label1">Accesses</div>
+            <div class="label label2">Sends Request</div>
+            <div class="label label3">Forwards Message</div>
+            <div class="label label4">Processes Query</div>
+            
+            <!-- Downward arrows to value propositions -->
+            <div class="arrow-down down1"></div>
+            <div class="arrow-down down2"></div>
+            <div class="arrow-down down3"></div>
+            
+            <!-- User Value Components -->
+            <div class="component value-box value1">
+                <strong>24/7 Availability</strong><br>
+                <small>Access info outside business hours</small>
+            </div>
+            
+            <div class="component value-box value2">
+                <strong>Instant Response</strong><br>
+                <small>No waiting for office staff</small>
+            </div>
+            
+            <div class="component value-box value3">
+                <strong>Tour Information</strong><br>
+                <small>Destinations, pricing, itineraries</small>
+            </div>
+            
+            <div class="component value-box value4">
+                <strong>Booking Guidance</strong><br>
+                <small>Step-by-step recommendations</small>
+            </div>
+            
+            <div class="component value-box value5">
+                <strong>Tour Dates & Links</strong><br>
+                <small>Upcoming schedules & booking</small>
+            </div>
+            
+            <div class="component value-box value6">
+                <strong>Policy Information</strong><br>
+                <small>Company policies & procedures</small>
+            </div>
+            
+            <div class="component value-box problem-solution">
+                <strong>Business Impact</strong><br>
+                • Captures more bookings by reducing wait times<br>
+                • Prevents loss of interest during off-hours<br>
+                • Builds customer trust through constant support<br>
+                • Enhances overall customer experience
+            </div>
+        </div>
+        
+        <div style="margin-top: 30px; padding: 20px; background: #ecf0f1; border-radius: 10px;">
+            <h3 style="color: #2c3e50; margin-top: 0;">Key Relationships in the System:</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <strong style="color: #e74c3c;">Technical Flow:</strong>
+                    <ul style="margin: 10px 0;">
+                        <li>User accesses S3-hosted frontend</li>
+                        <li>Frontend sends requests via API Gateway</li>
+                        <li>Lambda function processes and forwards to Lex</li>
+                        <li>Lex interprets intent and generates response</li>
+                        <li>Response flows back through the chain</li>
+                    </ul>
+                </div>
+                <div>
+                    <strong style="color: #27ae60;">Business Value:</strong>
+                    <ul style="margin: 10px 0;">
+                        <li>Solves the 8AM-8PM limitation problem</li>
+                        <li>Provides instant access to European tour info</li>
+                        <li>Guides users through booking process</li>
+                        <li>Maintains customer engagement 24/7</li>
+                        <li>Increases conversion by reducing barriers</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
