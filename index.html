@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EuroBot - Your Travel Assistant</title>
+    <link rel="stylesheet" type="text/css" href="styles/main.css" />
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>EuroBot</h1>
+            <p>Your European Travel Specialist</p>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot-message">
+                Hi! I am EuroBot, your European travel specialist. I can help you explore Europe:
+                <div class="quick-replies">
+                    <div class="quick-reply" onclick="sendQuickReply('eurail passes')">🚂 European Rail</div>
+                    <div class="quick-reply" onclick="sendQuickReply('european cities')">🏛️ Cities</div>
+                    <div class="quick-reply" onclick="sendQuickReply('europe packages')">📦 Tours</div>
+                    <div class="quick-reply" onclick="sendQuickReply('schengen visa')">📋 Visa Info</div>
+                </div>
+            </div>
+            
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chat-input">
+            <input type="text" id="messageInput" placeholder="Ask me about European destinations..." onkeypress="handleKeyPress(event)">
+            <button class="send-button" onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+
+    <script>
+        // European travel chatbot responses database
+        const responses = {
+            greetings: [
+                "Hello! Ready to explore the beauty of Europe?",
+                "Bonjour! Which European destination calls to you?",
+                "Welcome! I'm here to help plan your perfect European adventure."
+            ],
+            flights: [
+                "Flying to Europe! Major hubs include London, Paris, Amsterdam, Frankfurt, and Rome. Which city interests you?",
+                "European flights made easy! Budget airlines like Ryanair and EasyJet connect cities affordably. Where are you departing from?",
+                "Flight options to Europe: Direct flights to major cities, or connect through European hubs. What's your preferred destination?"
+            ],
+            hotels: [
+                "European accommodation ranges from luxury hotels to charming B&Bs! Looking for historic castles, boutique hotels, or budget hostels?",
+                "Hotels across Europe offer unique experiences! Medieval inns, modern city hotels, Alpine chalets. What's your style?",
+                "European stays: Book early for popular cities like Paris and Rome. Consider location near public transport. Which city?"
+            ],
+            packages: [
+                "European tour packages available! Grand European tour (10 countries), Mediterranean cruise, Alpine adventure, or Eastern Europe explorer. What interests you?",
+                "Europe package deals: Classic Western Europe, Scandinavia & Northern Lights, Balkans discovery, or art & culture tours. Your preference?",
+                "All-inclusive European tours: Multi-country rail tours, river cruises, cultural immersion trips. What type of experience do you want?"
+            ],
+            eurail: [
+                "Eurail passes are perfect for Europe! Global Pass covers 33 countries. Country passes for single nations. Planning multi-city travel?",
+                "Train travel in Europe is amazing! High-speed trains connect major cities. Eurail passes offer flexibility and savings. Where will you go?",
+                "European rail networks are excellent! Consider Eurail Global Pass for multiple countries or single-country passes. How long is your trip?"
+            ],
+            visa: [
+                "Schengen visa covers 27 European countries for 90 days. UK and Ireland require separate visas. What's your nationality?",
+                "European visa info: EU citizens travel freely. Others need Schengen visa for most countries. Planning stays over 90 days?",
+                "Visa requirements vary by nationality. Schengen area allows free movement between member countries. Which countries are you visiting?"
+            ],
+            destinations: {
+                "paris": "🇫🇷 Paris: City of Light! Best time: April-June, Sept-Oct. Must-sees: Eiffel Tower, Louvre, Champs-Élysées. Budget: €80-150/day. Perfect for art lovers!",
+                "london": "🇬🇧 London: Royal capital! Great year-round. Big Ben, Tower Bridge, British Museum, West End shows. Budget: £100-180/day. Rich history awaits!",
+                "rome": "🇮🇹 Rome: Eternal City! Best: April-June, Sept-Oct. Colosseum, Vatican, Trevi Fountain. Budget: €70-130/day. Ancient history comes alive!",
+                "amsterdam": "🇳🇱 Amsterdam: Canal city charm! April-Sept ideal. Anne Frank House, Van Gogh Museum, canal cruises. Budget: €90-160/day. Bike-friendly culture!",
+                "berlin": "🇩🇪 Berlin: History & culture hub! May-Sept perfect. Brandenburg Gate, Berlin Wall, museums. Budget: €60-120/day. Modern meets historical!",
+                "barcelona": "🇪🇸 Barcelona: Gaudí's masterpiece! March-May, Sept-Nov. Sagrada Família, Park Güell, Las Ramblas. Budget: €70-140/day. Art & beach combo!",
+                "prague": "🇨🇿 Prague: Fairy-tale city! April-June, Sept-Oct. Charles Bridge, Prague Castle, Old Town Square. Budget: €50-90/day. Medieval magic!",
+                "vienna": "🇦🇹 Vienna: Imperial elegance! April-June, Sept-Oct. Schönbrunn Palace, St. Stephen's Cathedral. Budget: €80-150/day. Classical music capital!",
+                "zurich": "🇨🇭 Zurich: Alpine beauty! June-Aug, Dec-March. Lake Zurich, Swiss Alps nearby, luxury shopping. Budget: €150-250/day. Expensive but stunning!",
+                "lisbon": "🇵🇹 Lisbon: Coastal charm! March-May, Sept-Oct. Tram 28, Belém Tower, fado music. Budget: €60-110/day. Affordable gem with great food!",
+                "stockholm": "🇸🇪 Stockholm: Scandinavian beauty! May-Sept. Gamla Stan, ABBA Museum, archipelago. Budget: €100-180/day. Design & nature paradise!",
+                "dublin": "🇮🇪 Dublin: Literary city! April-Sept. Trinity College, Guinness Storehouse, Temple Bar. Budget: €90-160/day. Friendly pubs & culture!"
+            },
+            regions: {
+                "western europe": "Western Europe classics: France, Germany, Netherlands, Belgium, Switzerland. Great infrastructure, easy travel, diverse cultures!",
+                "southern europe": "Mediterranean paradise: Italy, Spain, Portugal, Greece. Amazing food, beaches, ancient history, warm weather!",
+                "northern europe": "Nordic wonders: Scandinavia, Baltic states. Northern Lights, midnight sun, stunning nature, design culture!",
+                "eastern europe": "Hidden gems: Czech Republic, Poland, Hungary, Romania. Rich history, affordable prices, beautiful architecture!",
+                "central europe": "Heart of Europe: Austria, Switzerland, Slovenia. Alpine scenery, classical music, outdoor adventures!"
+            },
+            tips: [
+                "European travel tips: Get Eurail pass for multiple cities, learn basic local phrases, try local cuisine, book accommodations early in summer!",
+                "Pro Europe tips: Pack light for train travel, validate tickets, tip 10% in restaurants, use contactless payment, download offline maps!",
+                "Smart European travel: Book flights on Tuesday, travel shoulder seasons, use public transport, stay in city centers, try local markets!"
+            ],
+            default: [
+                "That sounds like a great European adventure! Tell me more about which countries interest you?",
+                "I'd love to help plan your European trip! Which aspect would you like to explore - cities, culture, food, or nature?",
+                "Wonderful! Europe has so much to offer. Are you thinking Western Europe classics or perhaps Eastern Europe gems?",
+                "Excellent choice for European travel! What type of experience are you looking for - historical, cultural, or scenic?"
+            ]
+        };
+
+        const chatMessages = document.getElementById('chatMessages');
+        const messageInput = document.getElementById('messageInput');
+        const typingIndicator = document.getElementById('typingIndicator');
+
+        function addMessage(message, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+            messageDiv.textContent = message;
+            
+            // Remove typing indicator before adding new message
+            typingIndicator.style.display = 'none';
+            chatMessages.insertBefore(messageDiv, typingIndicator);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            typingIndicator.style.display = 'flex';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function getRandomResponse(category) {
+            const responseArray = responses[category];
+            return responseArray[Math.floor(Math.random() * responseArray.length)];
+        }
+
+        function getBotResponse(userMessage) {
+            const message = userMessage.toLowerCase().trim();
+            
+            // Greeting patterns
+            if (message.match(/^(hi|hello|hey|good morning|good afternoon|good evening|bonjour|guten tag|ciao|hola)/)) {
+                return getRandomResponse('greetings');
+            }
+            
+            // Eurail and train-related queries
+            if (message.includes('eurail') || message.includes('train') || message.includes('rail') || message.includes('interrail')) {
+                return getRandomResponse('eurail');
+            }
+            
+            // Visa and document queries
+            if (message.includes('visa') || message.includes('schengen') || message.includes('passport') || message.includes('document')) {
+                return getRandomResponse('visa');
+            }
+            
+            // Flight-related queries
+            if (message.includes('flight') || message.includes('plane') || message.includes('airline')) {
+                return getRandomResponse('flights');
+            }
+            
+            // Hotel-related queries
+            if (message.includes('hotel') || message.includes('accommodation') || message.includes('stay') || message.includes('room') || message.includes('hostel')) {
+                return getRandomResponse('hotels');
+            }
+            
+            // Package-related queries
+            if (message.includes('package') || message.includes('deal') || message.includes('tour') || message.includes('europe')) {
+                return getRandomResponse('packages');
+            }
+            
+            // Tips-related queries
+            if (message.includes('tip') || message.includes('advice') || message.includes('help') || message.includes('suggestion')) {
+                return getRandomResponse('tips');
+            }
+            
+            // European cities - specific destinations
+            for (const [destination, info] of Object.entries(responses.destinations)) {
+                if (message.includes(destination)) {
+                    return info;
+                }
+            }
+            
+            // European regions
+            for (const [region, info] of Object.entries(responses.regions)) {
+                if (message.includes(region.replace(' ', ''))) {
+                    return info;
+                }
+            }
+            
+            // Currency and money queries
+            if (message.includes('euro') || message.includes('currency') || message.includes('money') || message.includes('exchange')) {
+                return "European currencies: Most EU countries use Euro (€). UK uses Pound (£), Switzerland uses Franc (CHF), Czech Republic uses Crown (CZK). Cards widely accepted, but carry some cash!";
+            }
+            
+            // Language queries
+            if (message.includes('language') || message.includes('speak') || message.includes('english')) {
+                return "European languages: English widely spoken in tourist areas. Learn basic phrases: 'Hello', 'Thank you', 'Excuse me' in local language. Translation apps help a lot!";
+            }
+            
+            // Budget queries
+            if (message.includes('budget') || message.includes('cost') || message.includes('price') || message.includes('cheap') || message.includes('expensive')) {
+                return "European budget guide: Eastern Europe (€30-60/day), Western Europe (€80-150/day), Scandinavia (€100-200/day). Save money with hostels, local food, public transport!";
+            }
+            
+            // Weather and seasons
+            if (message.includes('weather') || message.includes('season') || message.includes('climate') || message.includes('temperature')) {
+                return "European seasons: Spring (March-May) mild & blooming, Summer (June-Aug) warmest but crowded, Autumn (Sept-Nov) beautiful colors, Winter (Dec-Feb) cold but magical Christmas markets!";
+            }
+            
+            // Food queries
+            if (message.includes('food') || message.includes('cuisine') || message.includes('restaurant') || message.includes('eat')) {
+                return "European cuisine delights: French pastries, Italian pasta, Spanish tapas, German beer gardens, Greek mezze, Swiss chocolate! Each country offers unique culinary experiences.";
+            }
+            
+            // Transport queries
+            if (message.includes('transport') || message.includes('bus') || message.includes('metro') || message.includes('tram')) {
+                return "European transport: Excellent public transport in cities. Buses connect smaller towns. Consider city travel cards for savings. Uber/taxi available in major cities.";
+            }
+            
+            // Booking queries
+            if (message.includes('book') || message.includes('reserve') || message.includes('purchase')) {
+                return "Ready to book your European adventure? I can guide you through options! For actual reservations, visit our website or call our European specialists at +1-800-EUROTRIP. What would you like to book?";
+            }
+            
+            // Default response
+            return getRandomResponse('default');
+        }
+
+        // function sendMessage() {
+        //     const message = messageInput.value.trim();
+        //     if (!message) return;
+            
+        //     // Add user message
+        //     addMessage(message, true);
+        //     messageInput.value = '';
+            
+        //     showTypingIndicator();
+            
+        //     setTimeout(() => {
+        //         const response = getBotResponse(message);
+        //         addMessage(response);
+        //     }, Math.random() * 1000 + 500); // Random delay between 0.5-1.5 seconds
+        // }
+
+        async function sendMessage() {
+  const message = messageInput.value.trim();
+  if (!message) return;
+
+  // Add user message
+  addMessage(message, true);
+  messageInput.value = '';
+  showTypingIndicator();
+
+  try {
+    const res = await fetch("https://ryz9w2r4ij.execute-api.us-east-2.amazonaws.com/dev/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message })
+    });
+    const data = await res.json();
+    addMessage(data.reply);
+  } catch (err) {
+    addMessage("⚠️ Error contacting server. Please try again later.");
+    console.error(err);
+  }
+}
+
+        function sendQuickReply(reply) {
+            messageInput.value = reply;
+            sendMessage();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+        window.onload = function() {
+            messageInput.focus();
+        };
+    </script>
+</body>
+</html>
