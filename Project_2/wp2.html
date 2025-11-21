@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Welcome Home (WP2)</title>
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+        background: wheat;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+      }
+
+      .card {
+        background: white;
+        width: 380px;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        animation: fadeIn 0.4s ease-in-out;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      h1 {
+        margin-bottom: 10px;
+        color: #111827;
+        font-size: 1.8em;
+      }
+
+      p {
+        color: #6b7280;
+        font-size: 0.95em;
+        margin-bottom: 20px;
+      }
+
+      input {
+        width: 100%;
+        padding: 12px;
+        margin-top: 10px;
+        border-radius: 10px;
+        border: 1px solid #d1d5db;
+        outline: none;
+        transition: 0.2s;
+        font-size: 1em;
+        padding-left: 0px;
+      }
+
+      input:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+      }
+
+      button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 20px;
+        border: none;
+        border-radius: 10px;
+        background: #6366f1;
+        color: white;
+        font-size: 1em;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+
+      button:hover {
+        background: #4f46e5;
+      }
+
+      #message {
+        margin-top: 15px;
+        font-size: 0.95em;
+      }
+
+      .success {
+        color: #059669;
+      }
+
+      .error {
+        color: #dc2626;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Welcome Home</h1>
+      <p>Please enter your One-Time Passcode:</p>
+
+      <form id="otp-form">
+        <input type="text" id="passcode" placeholder="Enter OTP" required />
+        <button type="submit">Unlock</button>
+      </form>
+
+      <div id="message"></div>
+    </div>
+
+    <script>
+      const API_INVOKE_URL = "https://e4ywn9rusd.execute-api.us-east-1.amazonaws.com";
+
+      const form = document.getElementById("otp-form");
+      const messageDiv = document.getElementById("message");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const passcode = document.getElementById("passcode").value;
+        messageDiv.textContent = "Validating...";
+
+        try {
+          const response = await fetch(API_INVOKE_URL + "/validate-otp", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ passcode }),
+          });
+
+          const data = await response.json();
+
+          messageDiv.textContent = data.message;
+          messageDiv.className = response.ok ? "success" : "error";
+        } catch (error) {
+          messageDiv.textContent = "Error: Could not connect to API.";
+          messageDiv.className = "error";
+        }
+      });
+    </script>
+  </body>
+</html>
